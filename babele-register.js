@@ -24,26 +24,34 @@ function translateById(collection, translations, fields) {
 }
 
 Hooks.once("babele.init", (babele) => {
-	// Register the translation folder first so an error in the optional extras below can't block it.
-	// O Babele só traduz quando o idioma DO CLIENTE é pt-BR (configuração pessoal de cada jogador).
-	// Esta opção de mundo força a tradução dos compêndios para todos, mesmo com o Foundry em outro idioma.
-	game.settings.register("N5eB-pt-br", "forcarTraducao", {
-		name: "Forçar tradução para todos",
-		hint: "Traduz os compêndios do N5eB para todos os jogadores, mesmo que o Foundry deles esteja em inglês ou outro idioma. Requer recarregar.",
-		scope: "world",
-		config: true,
-		type: Boolean,
-		default: true,
-		requiresReload: true
-	});
-	const idiomaCliente = game.settings.get("core", "language");
-	const forcar = game.settings.get("N5eB-pt-br", "forcarTraducao");
-	babele.register({
-		module: "N5eB-pt-br",
-		lang: (forcar && idiomaCliente !== "pt-BR") ? idiomaCliente : "pt-BR",
-		dir: "compendium"
-	});
-	console.log("N5eB-pt-br | traduções registradas no Babele (idioma do cliente:", game.settings.get("core", "language"), ")");
+	// 1) Registro principal (pt-BR) PRIMEIRO, sem depender de nada que possa falhar.
+	try {
+		babele.register({ module: "N5eB-pt-br", lang: "pt-BR", dir: "compendium" });
+		console.log("N5eB-pt-br | traduções pt-BR registradas no Babele");
+	} catch (err) {
+		console.error("N5eB-pt-br | FALHA ao registrar traduções no Babele:", err);
+	}
+
+	// 2) Opcional: o Babele só traduz quando o idioma DO CLIENTE é pt-BR (configuração pessoal de cada jogador).
+	// Esta opção de mundo força a tradução dos compêndios também para quem usa o Foundry em outro idioma.
+	try {
+		game.settings.register("N5eB-pt-br", "forcarTraducao", {
+			name: "Forçar tradução para todos",
+			hint: "Traduz os compêndios do N5eB para todos os jogadores, mesmo que o Foundry deles esteja em inglês ou outro idioma. Requer recarregar.",
+			scope: "world",
+			config: true,
+			type: Boolean,
+			default: true,
+			requiresReload: true
+		});
+		const idiomaCliente = game.settings.get("core", "language");
+		if (idiomaCliente !== "pt-BR" && game.settings.get("N5eB-pt-br", "forcarTraducao")) {
+			babele.register({ module: "N5eB-pt-br", lang: idiomaCliente, dir: "compendium" });
+			console.log("N5eB-pt-br | tradução forçada para o idioma do cliente:", idiomaCliente);
+		}
+	} catch (err) {
+		console.error("N5eB-pt-br | falha na opção 'Forçar tradução para todos':", err);
+	}
 	try {
 		babele.registerConverters({
 			n5ebActivities: (activities, translations) => translateById(activities, translations, ACTIVITY_FIELDS),

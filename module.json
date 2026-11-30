@@ -1,7 +1,7 @@
 {
   "id": "N5eB-pt-br",
   "title": "Naruto 5e - Português (Brasil)",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "authors": [
     {
       "name": "PreTusko",
@@ -23,7 +23,7 @@
   ],
   "url": "https://github.com/Dvoktsusai/N5eB-pt-br",
   "manifest": "https://github.com/Dvoktsusai/N5eB-pt-br/releases/latest/download/module.json",
-  "download": "https://github.com/Dvoktsusai/N5eB-pt-br/releases/download/v0.2.1/module.zip",
+  "download": "https://github.com/Dvoktsusai/N5eB-pt-br/releases/download/v0.2.2/module.zip",
   "languages": [
     {
       "lang": "pt-BR",
